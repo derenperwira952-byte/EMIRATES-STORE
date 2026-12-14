@@ -1,0 +1,270 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMIRATES STORE</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080d19;color:white;font-family:Arial;padding-bottom:30px}
+header{background:linear-gradient(135deg,#001a3d,#102b50);text-align:center;padding:25px 10px;border-bottom:3px solid #ffcc00}
+header h1{color:#ffcc00;font-size:27px;letter-spacing:2px}
+header p{color:#cbd5e1;font-size:12px;margin-top:7px}
+.wrap{max-width:550px;margin:auto;padding:18px}
+h2{color:#ffcc00;font-size:15px;margin:24px 0 12px}
+.games,.nominal{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.game,.item{background:#131f35;border:2px solid transparent;border-radius:14px;padding:12px;text-align:center;cursor:pointer}
+.game img{width:100%;height:85px;object-fit:cover;border-radius:9px}
+.game p{margin-top:10px;font-weight:bold;font-size:13px}
+.game.active,.item.active{border-color:#ffcc00;background:#20395d}
+input{width:100%;padding:14px;border-radius:10px;border:1px solid #293852;background:#131f35;color:white;margin-top:10px;font-size:14px}
+.item b{display:block;margin-bottom:8px;font-size:14px}
+.item span{color:#ffcc00;font-size:13px}
+.btn{width:100%;padding:16px;border:0;border-radius:12px;background:#ffcc00;color:#111;font-weight:bold;font-size:15px;margin-top:16px;cursor:pointer}
+.btn-hijau{background:#22c55e;color:white}
+.btn-abu{background:#334155;color:white}
+.qris{background:white;color:#111;padding:20px;border-radius:16px;text-align:center;margin-top:15px}
+.qris img{width:190px;max-width:100%;margin:15px auto;display:block}
+.hidden{display:none!important}
+.ringkasan{background:#131f35;padding:15px;border-radius:12px;line-height:2;border:1px solid #293852;font-size:14px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,100px);background:#20395d;padding:14px 20px;border-radius:12px;opacity:0;transition:.3s;z-index:99;width:max-content;max-width:90%}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.page{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.footer{text-align:center;color:#64748b;font-size:11px;padding:25px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>EMIRATES STORE</h1>
+<p>TOP UP GAME MURAH • CEPAT • 24 JAM</p>
+</header>
+
+<div class="wrap">
+
+<div id="step1" class="page">
+
+<h2>01 — PILIH GAME</h2>
+
+<div class="games">
+
+<div class="game active" onclick="pilihGame(this,'Free Fire','ff')">
+<img src="assets/Epep.jpg"><p> Free Fire</p>
+</div>
+
+<div class="game" onclick="pilihGame(this,'Mobile Legends','ml')">
+<img src="assets/ML.jpg"><p> Mobile Legends</p>
+</div>
+
+<div class="game" onclick="pilihGame(this,'Roblox','rb')">
+<img src="assets/Roblox.jpg"><p> Roblox</p>
+</div>
+
+<div class="game" onclick="pilihGame(this,'PUBG Mobile','pubg')">
+<img src="assets/Pubg.jpg"><p> PUBG Mobile</p>
+</div>
+
+</div>
+
+<h2>02 — DATA PEMBELI</h2>
+
+<input id="idgame" placeholder="Masukkan ID Free Fire Kamu">
+<input id="nowa" type="tel" placeholder="Nomor WhatsApp Kamu">
+
+<h2>03 — PILIH NOMINAL</h2>
+
+<div id="nominals" class="nominal"></div>
+
+<button class="btn" onclick="keBayar()">LANJUT KE PEMBAYARAN →</button>
+
+</div>
+
+<div id="step2" class="hidden page">
+
+<h2>04 — RINGKASAN PESANAN</h2>
+
+<div class="ringkasan" id="ringkasan"></div>
+
+<h2>05 — PEMBAYARAN QRIS</h2>
+
+<div class="qris">
+<div style="color:#16a34a;font-weight:bold">💳 BAYAR VIA QRIS</div>
+<p style="color:#64748b;font-size:12px;margin-top:10px">Scan QRIS di bawah ini</p>
+<img src="assets/Qris.jpg" alt="QRIS">
+<h3>EMIRATES STORE</h3>
+<p style="color:#64748b;font-size:12px;margin-top:10px">DANA / OVO / GoPay / M-Banking</p>
+<p style="font-size:12px;margin-top:12px">Sudah bayar? Kirim bukti ke admin!</p>
+</div>
+
+<button type="button" class="btn btn-hijau" onclick="kirimWA()">
+📲 SUDAH BAYAR, KIRIM BUKTI
+</button>
+
+<button class="btn btn-abu" onclick="balik()">← KEMBALI</button>
+
+</div>
+</div>
+
+<div class="footer">
+© 2026 EMIRATES STORE<br>
+TOP UP GAME TERPERCAYA
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+var gameTerpilih="Free Fire";
+var hargaTerpilih="";
+
+var dataHarga={
+ff:[
+["70 Diamond","Rp 10.000"],
+["100 Diamond","Rp 14.000"],
+["140 Diamond","Rp 19.000"],
+["210 Diamond","Rp 28.000"],
+["355 Diamond","Rp 45.000"],
+["720 Diamond","Rp 90.000"],
+["1440 Diamond","Rp 180.000"],
+["2000 Diamond","Rp 250.000"]
+],
+ml:[
+["86 Diamond","Rp 21.000"],
+["172 Diamond","Rp 41.000"],
+["257 Diamond","Rp 61.000"],
+["344 Diamond","Rp 79.000"],
+["514 Diamond","Rp 117.000"],
+["1050 Diamond","Rp 232.000"]
+],
+rb:[
+["80 Robux","Rp 15.000"],
+["400 Robux","Rp 68.000"],
+["800 Robux","Rp 132.000"],
+["1700 Robux","Rp 265.000"],
+["4500 Robux","Rp 655.000"]
+],
+pubg:[
+["60 UC","Rp 14.500"],
+["180 UC","Rp 43.000"],
+["325 UC","Rp 76.000"],
+["660 UC","Rp 152.000"],
+["1800 UC","Rp 405.000"]
+]
+};
+
+function toast(pesan){
+var t=document.getElementById("toast");
+t.textContent=pesan;
+t.classList.add("show");
+clearTimeout(window.toastTimer);
+window.toastTimer=setTimeout(function(){
+t.classList.remove("show");
+},2500);
+}
+
+function pilihGame(el,nama,kode){
+document.querySelectorAll(".game").forEach(function(g){
+g.classList.remove("active");
+});
+el.classList.add("active");
+gameTerpilih=nama;
+hargaTerpilih="";
+document.getElementById("idgame").value="";
+
+var placeholder={
+ff:"Masukkan ID Free Fire Kamu",
+ml:"Masukkan ID Mobile Legends Kamu",
+rb:"Masukkan Username Roblox Kamu",
+pubg:"Masukkan ID PUBG Mobile Kamu"
+};
+
+document.getElementById("idgame").placeholder=placeholder[kode];
+tampilkanHarga(kode);
+}
+
+function tampilkanHarga(kode){
+var area=document.getElementById("nominals");
+area.innerHTML="";
+
+dataHarga[kode].forEach(function(item){
+var div=document.createElement("div");
+div.className="item";
+div.innerHTML="<b>"+item[0]+"</b><span>"+item[1]+"</span>";
+
+div.onclick=function(){
+document.querySelectorAll(".item").forEach(function(i){
+i.classList.remove("active");
+});
+div.classList.add("active");
+hargaTerpilih=item[0]+" - "+item[1];
+};
+
+area.appendChild(div);
+});
+}
+
+function keBayar(){
+var id=document.getElementById("idgame").value.trim();
+var wa=document.getElementById("nowa").value.trim();
+
+if(!id){toast("Masukkan ID Game terlebih dahulu!");return;}
+if(!wa){toast("Masukkan nomor WhatsApp!");return;}
+if(!hargaTerpilih){toast("Pilih nominal terlebih dahulu!");return;}
+
+document.getElementById("ringkasan").innerHTML=
+"Game: <b>"+gameTerpilih+"</b><br>"+
+"ID: <b>"+id+"</b><br>"+
+"WhatsApp: <b>"+wa+"</b><br>"+
+"Nominal: <b>"+hargaTerpilih+"</b>";
+
+document.getElementById("step1").classList.add("hidden");
+document.getElementById("step2").classList.remove("hidden");
+window.scrollTo(0,0);
+}
+
+function balik(){
+document.getElementById("step2").classList.add("hidden");
+document.getElementById("step1").classList.remove("hidden");
+window.scrollTo(0,0);
+}
+
+function kirimWA(){
+
+var id=document.getElementById("idgame").value.trim();
+var wa=document.getElementById("nowa").value.trim();
+
+var pesan=[
+"Halo Admin EMIRATES STORE!",
+"",
+"Saya sudah melakukan pembayaran.",
+"",
+"Game: "+gameTerpilih,
+"ID Game: "+id,
+"Nomor Pembeli: "+wa,
+"Nominal: "+hargaTerpilih,
+"",
+"Saya ingin mengirim bukti pembayaran."
+].join("\n");
+
+var link="https://wa.me/6287832219264?text="+encodeURIComponent(pesan);
+
+var a=document.createElement("a");
+a.href=link;
+a.target="_blank";
+a.rel="noopener";
+document.body.appendChild(a);
+a.click();
+a.remove();
+
+}
+
+tampilkanHarga("ff");
+
+</script>
+
+</body>
+</html>
